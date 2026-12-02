@@ -1,13 +1,29 @@
 import argparse
 
-from experiments import run_single_experiment
+from experiments import (
+    print_experiment_results,
+    run_experiment_suite,
+    run_single_experiment
+)
+from analysis import analyze_results
 
 
 def main():
     parser = argparse.ArgumentParser(
         description="Heisenberg VQE Simulation"
     )
+    parser.add_argument(
+        "--mode",
+        choices=["single", "suite", "analyze"],
+        default="single",
+        help="Run one experiment or the planned experiment suite, or analyze results from a CSV file"
+    )
+    parser.add_argument(
+        "--results-file",
+        help="CSV output for suite mode or CSV input for analyze mode"
+    )
     parser.add_argument("--n-qubits", type=int, default=2)
+    parser.add_argument("--dimension", type=str, choices=["1d", "2d"], default="1d")
     parser.add_argument("--a", type=float, default=1.0)
     parser.add_argument("--b", type=float, default=1.0)
     parser.add_argument("--c", type=float, default=1.0)
@@ -16,31 +32,27 @@ def main():
     parser.add_argument("--maxiter", type=int, default=10000)
     args = parser.parse_args()
 
-    results = run_single_experiment(
-        n_qubits=args.n_qubits,
-        a=args.a,
-        b=args.b,
-        c=args.c,
-        depth=args.depth,
-        seed=args.seed,
-        maxiter=args.maxiter
-    )
-
-    print("\n--- VQE Experiment Results ---")
-    print(f"Number of qubits: {args.n_qubits}")
-    print(f"Hamiltonian coefficients: a={args.a}, b={args.b}, c={args.c}")
-    print(f"Ansatz depth: {args.depth}")
-    print(f"VQE energy: {results['vqe_energy']:.8f}")
-    print(f"Exact energy: {results['exact_energy']:.8f}")
-    print(f"Energy error: {results['energy_error']:.8e}")
-    print(f"VQE runtime (seconds): {results['vqe_runtime_seconds']:.2f}")
-    print(f"Optimizer successful: {results['optimizer_success']}")
-    print(
-        "Objective evaluations: "
-        f"{results['optimizer_function_evaluations']} / "
-        f"{results['optimizer_max_evaluations']}"
-    )
-    print(f"Optimizer stop reason: {results['optimizer_message']}")
+    if args.mode == "single":
+        results = run_single_experiment(
+            n_qubits=args.n_qubits,
+            a=args.a,
+            b=args.b,
+            c=args.c,
+            depth=args.depth,
+            seed=args.seed,
+            maxiter=args.maxiter,
+            dimension=args.dimension
+        )
+        print_experiment_results(results)
+    elif args.mode == "suite":
+        run_experiment_suite(
+            seed=args.seed,
+            output_file=args.results_file
+        )
+    else:
+        if not args.results_file:
+            parser.error("--results-file is required in analyze mode")
+        analyze_results(args.results_file)
 
 
 if __name__ == "__main__":
