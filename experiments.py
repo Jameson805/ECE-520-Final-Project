@@ -1,4 +1,5 @@
 import numpy as np
+import time
 
 from hamiltonian import build_hamiltonian
 from ansatz import build_ansatz
@@ -7,7 +8,7 @@ from vqe import run_vqe
 
 
 def run_single_experiment(
-    n_qubits, a, b, c, depth, seed=64, maxiter=1000
+    n_qubits, a, b, c, depth, seed=64, maxiter=10000
 ):
     """
     Run one VQE experiment and compare its result
@@ -34,6 +35,7 @@ def run_single_experiment(
         len(theta)
     )
 
+    vqe_start_time = time.perf_counter()
     result = run_vqe(
         H,
         circuit,
@@ -41,6 +43,7 @@ def run_single_experiment(
         initial_parameters,
         maxiter
     )
+    vqe_runtime_seconds = time.perf_counter() - vqe_start_time
     E_vqe = result.fun
     energy_error = abs(E_vqe - E_exact)
 
@@ -48,5 +51,10 @@ def run_single_experiment(
         "vqe_energy": E_vqe,
         "exact_energy": E_exact,
         "energy_error": energy_error,
+        "vqe_runtime_seconds": vqe_runtime_seconds,
+        "optimizer_success": bool(result.success),
+        "optimizer_function_evaluations": int(result.nfev),
+        "optimizer_max_evaluations": maxiter,
+        "optimizer_message": str(result.message)
     }
     return experiment_results

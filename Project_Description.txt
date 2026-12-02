@@ -1,0 +1,49 @@
+Final Project
+The goal of the final project is to explore parts of quantum engineering not covered in class. 
+
+Project Type 1: Programming Cloud-Based Quantum Computers or Quantum Simulators
+Use tools available from IBM, Google, Cambridge Quantum Computing, etc to run or simulate quantum computers. 
+The numerical simulation or experiment will be hybrid quantum-classical algorithms on a grid. Given the geometry 
+of the computer, suitable algorithms will be based on two-body spin Hamiltonians.  If we choose ZZ-type spin operators, 
+this could represent quantum approximate optimization algorithms (QAOA) or quadratic binary optimization (QUBO) problems. 
+If we choose aXX+bYY type interactions, we can simulate valence bond interactions, nuclear matter, and a wide variety of condensed 
+matter systems. Heisenberg type models like aXX+bYY+cZZ could also be used.
+
+Simulations or implementations of other algorithms are also welcome.
+ 
+
+Grading Rubric
+
+The project report should be 4-6 single-spaced pages in 12 pt font excluding references.  The target 
+audience of your report is your fellow students in this course.  Feel free to reference course material 
+in the text.
+
+In-Class Presentation
+
+10% -3-slide summary of work
+
+Content
+
+Approach: 20% - The report should include a description of the problem being simulated and the ansatz 
+chosen for hybrid simulations.
+
+Experimental trials: 20% The report should include a link to all code used and a description of the obtained 
+results. Any challenges in running the experiment should be addressed.
+
+Data Analysis:  20% - The report should provide an analysis of the collected data and compare to the ideal 
+simulation when possible.
+
+Completeness: 10% - The report should compare the work to any literature on the topic.
+
+Style
+
+Writing: 10% - The report is easy to read and follow
+
+Audience: 10% - The report is targeted to students who have completed this course.
+
+ 
+Timeline
+
+Nov. 11 Submit a two paragraph outline of the project (Final Project Proposal)
+
+Dec. 7 Submit the final project to Canvas before 1 pm to this assignment.

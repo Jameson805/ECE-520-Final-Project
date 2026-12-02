@@ -13,7 +13,7 @@ def main():
     parser.add_argument("--c", type=float, default=1.0)
     parser.add_argument("--depth", type=int, default=2)
     parser.add_argument("--seed", type=int, default=64)
-    parser.add_argument("--maxiter", type=int, default=1000)
+    parser.add_argument("--maxiter", type=int, default=10000)
     args = parser.parse_args()
 
     results = run_single_experiment(
@@ -33,6 +33,14 @@ def main():
     print(f"VQE energy: {results['vqe_energy']:.8f}")
     print(f"Exact energy: {results['exact_energy']:.8f}")
     print(f"Energy error: {results['energy_error']:.8e}")
+    print(f"VQE runtime (seconds): {results['vqe_runtime_seconds']:.2f}")
+    print(f"Optimizer successful: {results['optimizer_success']}")
+    print(
+        "Objective evaluations: "
+        f"{results['optimizer_function_evaluations']} / "
+        f"{results['optimizer_max_evaluations']}"
+    )
+    print(f"Optimizer stop reason: {results['optimizer_message']}")
 
 
 if __name__ == "__main__":

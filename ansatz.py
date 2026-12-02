@@ -4,12 +4,10 @@ from qiskit.circuit import ParameterVector
 
 def build_ansatz(n_qubits, depth):
     """
-    Construct the paramterized quantum circuit. Current 
-    implementation is a hardware-efficient ansatz
+    Build a nested hardware-efficient ansatz for an open 1D chain.
 
-    Each layer consists of:
-        1. Rx and Rz rotations on every qubit.
-        2. CNOT gates between neighboring qubits.
+    Each layer applies RX and RY rotations to every qubit, followed by
+    a parameterized RZZ gate on every nearest-neighbor bond.
 
     Args:
         n_qubits: Number of qubits
@@ -19,21 +17,27 @@ def build_ansatz(n_qubits, depth):
         circuit: Parameterized QuantumCircuit
         theta: ParameterVector of circuit parameters
     """
-    circuit = QuantumCircuit(n_qubits)
+    if n_qubits < 1:
+        raise ValueError("n_qubits must be at least 1")
+    if depth < 1:
+        raise ValueError("depth must be at least 1")
 
-    num_parameters = 2 * n_qubits * depth
-    theta = ParameterVector("theta", num_parameters)
+    parameters_per_layer = 2 * n_qubits + n_qubits - 1
+    theta = ParameterVector("theta", parameters_per_layer * depth)
+
+    circuit = QuantumCircuit(n_qubits)
     parameter_index = 0
 
-    for layer in range(depth):
+    for _ in range(depth):
         for qubit in range(n_qubits):
+            circuit.rx(theta[parameter_index], qubit)
+            parameter_index += 1
+
             circuit.ry(theta[parameter_index], qubit)
             parameter_index += 1
 
-            circuit.rz(theta[parameter_index], qubit)
-            parameter_index += 1
-
         for qubit in range(n_qubits - 1):
-            circuit.cx(qubit, qubit + 1)
+            circuit.rzz(theta[parameter_index], qubit, qubit + 1)
+            parameter_index += 1
 
     return circuit, theta

@@ -24,7 +24,7 @@ def calculate_energy(circuit, theta, parameter_values, hamiltonian):
     return float(np.real(energy))
 
 
-def run_vqe(hamiltonian, circuit, theta, initial_parameters, maxiter=1000):
+def run_vqe(hamiltonian, circuit, theta, initial_parameters, maxiter=10000):
     """
     Minimize the expected energy using a classical optimizer.
 
