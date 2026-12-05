@@ -104,7 +104,7 @@ def print_experiment_results(results):
     print(f"Optimizer stop reason: {results['optimizer_message']}")
 
 
-def run_experiment_suite(seed=64, maxiter=1000, output_file=None):
+def run_experiment_suite(seed=64, maxiter=10000, output_file=None):
     """
     Run the suite and save each completed experiment to a CSV file.
 
@@ -121,14 +121,14 @@ def run_experiment_suite(seed=64, maxiter=1000, output_file=None):
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
     dimensions = ("1d", "2d")
-    n_qubits = 4
+    n_qubits = 9
     coefficients = [
         (1.0, 1.0, 1.0),
         (1.0, 1.0, 0.5),
         (1.0, 1.0, 1.5),
         (1.0, 0.7, 1.3)
     ]
-    depths = range(1, 4)
+    depths = range(1, 5)
     runs_per_configuration = 3
 
     seed_generator = np.random.default_rng(seed)
