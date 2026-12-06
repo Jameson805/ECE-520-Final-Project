@@ -1,4 +1,6 @@
 import csv
+from contextlib import redirect_stdout
+from io import StringIO
 from collections import defaultdict
 from pathlib import Path
 from statistics import mean, median
@@ -47,9 +49,10 @@ def _plot_error_vs_depth(rows, results_path, dimension):
             float(row["c"]),
         )
         depth = int(row["depth"])
-        errors_by_case_and_depth[(*coupling_case, depth)].append(
-            float(row["energy_error"])
-        )
+
+        exact_energy = abs(float(row["exact_energy"]))
+        relative_error = float(row["energy_error"]) / exact_energy
+        errors_by_case_and_depth[(*coupling_case, depth)].append(relative_error)
 
     coupling_cases = sorted({
         key[:3] for key in errors_by_case_and_depth
@@ -99,9 +102,9 @@ def _plot_error_vs_depth(rows, results_path, dimension):
             zorder=3,
         )
 
-    ax.set_title(f"{dimension.upper()} VQE error vs ansatz depth")
+    ax.set_title(f"{dimension.upper()} VQE relative error vs ansatz depth")
+    ax.set_ylabel("Relative energy error")
     ax.set_xlabel("Ansatz depth")
-    ax.set_ylabel("Energy error (VQE − exact)")
     ax.set_xticks(sorted({int(row["depth"]) for row in rows_for_dimension}))
     ax.grid(True, linestyle=":", alpha=0.45)
     ax.legend(title="Couplings", frameon=False)
@@ -239,7 +242,16 @@ def analyze_results(results_file):
     for plot_path in plot_paths:
         print(f"Saved plot: {plot_path}")
 
-    _print_geometry_comparison_table(rows)
-    _print_optimizer_table(rows)
+    # I like also being able to print for debugging, so thats why this roundabout approach
+    table_output = StringIO()
+    with redirect_stdout(table_output):
+        _print_geometry_comparison_table(rows)
+        _print_optimizer_table(rows)
+
+    summary_path = results_path.with_name(
+        f"{results_path.stem}_summary.txt"
+    )
+    summary_path.write_text(table_output.getvalue(), encoding="utf-8")
+    print(f"Saved tables: {summary_path}")
 
     return plot_paths

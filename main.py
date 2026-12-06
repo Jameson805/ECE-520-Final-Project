@@ -22,6 +22,12 @@ def main():
         "--results-file",
         help="CSV output for suite mode or CSV input for analyze mode"
     )
+    parser.add_argument(
+        "--ansatz-type",
+        choices=["hardware_efficient", "hamiltonian_variational"],
+        default="hardware_efficient",
+        help="Ansatz circuit to use for single runs and experiment suites",
+    )
     parser.add_argument("--n-qubits", type=int, default=2)
     parser.add_argument("--dimension", type=str, choices=["1d", "2d"], default="1d")
     parser.add_argument("--a", type=float, default=1.0)
@@ -41,12 +47,15 @@ def main():
             depth=args.depth,
             seed=args.seed,
             maxiter=args.maxiter,
-            dimension=args.dimension
+            dimension=args.dimension,
+            ansatz_type=args.ansatz_type
         )
         print_experiment_results(results)
     elif args.mode == "suite":
         run_experiment_suite(
+            ansatz_type=args.ansatz_type,
             seed=args.seed,
+            maxiter=args.maxiter,
             output_file=args.results_file
         )
     else:

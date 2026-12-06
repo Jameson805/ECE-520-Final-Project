@@ -5,7 +5,12 @@ from pathlib import Path
 import time
 
 from hamiltonian import build_hamiltonian_1d, build_hamiltonian_2d
-from ansatz import build_ansatz_1d, build_ansatz_2d
+from ansatz import (
+    build_ansatz_1d,
+    build_ansatz_2d,
+    build_hardware_efficient_ansatz_1d,
+    build_hardware_efficient_ansatz_2d
+)
 from exact import exact_ground_energy
 from vqe import run_vqe
 
@@ -18,7 +23,8 @@ def run_single_experiment(
     depth,
     seed=64,
     maxiter=10000,
-    dimension="1d"
+    dimension="1d",
+    ansatz_type="hardware_efficient"
 ):
     """
     Run one VQE experiment and compare its result against exact
@@ -31,23 +37,49 @@ def run_single_experiment(
         seed: Random seed for parameter initialization
         maxiter: Maximum optimizer iterations/evaluations
         dimension: System topology, either "1d" or "2d"
-
+        ansatz_type: Type of ansatz to use, either "hardware_efficient" or "hamiltonian_variational"
     Returns:
         Dictionary containing configuration and experimental results
     """
     if dimension == "1d":
         hamiltonian = build_hamiltonian_1d(n_qubits, a, b, c)
-        circuit, theta = build_ansatz_1d(n_qubits, depth)
+        builders = {
+            "hardware_efficient": build_hardware_efficient_ansatz_1d,
+            "hamiltonian_variational": build_ansatz_1d,
+        }
     elif dimension == "2d":
         hamiltonian = build_hamiltonian_2d(n_qubits, a, b, c)
-        circuit, theta = build_ansatz_2d(n_qubits, depth)
+        builders = {
+            "hardware_efficient": build_hardware_efficient_ansatz_2d,
+            "hamiltonian_variational": build_ansatz_2d,
+        }
     else:
         raise ValueError("dimension must be '1d' or '2d'")
+
+    if ansatz_type not in builders:
+        raise ValueError(
+            "ansatz_type must be 'hardware_efficient' or "
+            "'hamiltonian_variational'"
+        )
+
+    if ansatz_type == "hamiltonian_variational":
+        circuit, theta = builders[ansatz_type](
+            n_qubits, depth, a, b, c
+        )
+    else:
+        circuit, theta = builders[ansatz_type](n_qubits, depth)
 
     exact_energy = exact_ground_energy(hamiltonian)
 
     rng = np.random.default_rng(seed)
-    initial_parameters = rng.uniform(0, 2 * np.pi, len(theta))
+    if ansatz_type == "hamiltonian_variational":
+        initial_parameters = rng.uniform(
+            -0.05, 0.05, size=len(theta)
+        )
+    else:
+        initial_parameters = rng.uniform(
+            0, 2 * np.pi, size=len(theta)
+        )
 
     vqe_start_time = time.perf_counter()
     result = run_vqe(
@@ -62,6 +94,7 @@ def run_single_experiment(
 
     return {
         "dimension": dimension,
+        "ansatz_type": ansatz_type,
         "n_qubits": n_qubits,
         "a": a,
         "b": b,
@@ -83,6 +116,7 @@ def print_experiment_results(results):
     """Print the configuration and results for one experiment."""
     print("\n--- VQE Experiment Results ---")
     print(f"Dimension: {results['dimension']}")
+    print(f"Ansatz type: {results['ansatz_type']}")
     print(f"Number of qubits: {results['n_qubits']}")
     print(
         "Hamiltonian coefficients: "
@@ -104,7 +138,12 @@ def print_experiment_results(results):
     print(f"Optimizer stop reason: {results['optimizer_message']}")
 
 
-def run_experiment_suite(seed=64, maxiter=10000, output_file=None):
+def run_experiment_suite(
+        ansatz_type="hardware_efficient",
+        seed=64, 
+        maxiter=10000, 
+        output_file=None
+        ):
     """
     Run the suite and save each completed experiment to a CSV file.
 
@@ -160,6 +199,7 @@ def run_experiment_suite(seed=64, maxiter=10000, output_file=None):
                         print(
                             f"Run {run_number}/{total_runs}: "
                             f"dimension={dimension}, n_qubits={n_qubits}, "
+                            f"ansatz={ansatz_type}, "
                             f"a={a}, b={b}, c={c}, depth={depth}, "
                             f"seed={run_seed}"
                         )
@@ -172,7 +212,8 @@ def run_experiment_suite(seed=64, maxiter=10000, output_file=None):
                             depth=depth,
                             seed=run_seed,
                             maxiter=maxiter,
-                            dimension=dimension
+                            dimension=dimension,
+                            ansatz_type=ansatz_type
                         )
 
                         if writer is None:
