@@ -102,7 +102,6 @@ def _plot_error_vs_depth(rows, results_path, dimension):
             zorder=3,
         )
 
-    ax.set_title(f"{dimension.upper()} VQE relative error vs ansatz depth")
     ax.set_ylabel("Relative energy error")
     ax.set_xlabel("Ansatz depth")
     ax.set_xticks(sorted({int(row["depth"]) for row in rows_for_dimension}))
